@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB Master Class: All Modes Unlocked</title>
+    <style>
+        :root {
+            --primary: #00ff41;
+            --secondary: #008F11;
+            --danger: #ff003c;
+            --god-gold: #ffd700;
+            --bg-dark: #0a0a0a;
+            --card-dark: #141414;
+            --text-dark: #e0e0e0;
+            --font-main: 'Segoe UI', 'Courier New', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 800px;
+            background: var(--card-dark);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); text-transform: uppercase; margin-bottom: 5px; }
+        .sub-header { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 25px; }
+
+        /* --- MENU GRID --- */
+        .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .mode-btn {
+            background: #1a1a1a; border: 1px solid #444; color: #fff;
+            padding: 20px 10px; cursor: pointer; transition: 0.2s;
+            font-weight: bold; text-transform: uppercase; border-radius: 5px;
+        }
+        .mode-btn:hover { transform: translateY(-3px); }
+        
+        .btn-easy:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        .btn-med:hover { border-color: #00d9ff; color: #00d9ff; box-shadow: 0 0 10px #00d9ff; }
+        .btn-hard:hover { border-color: #ff8800; color: #ff8800; box-shadow: 0 0 10px #ff8800; }
+        
+        /* Unlocked Styles */
+        .btn-ex { border-color: var(--danger); color: var(--danger); }
+        .btn-ex:hover { background: var(--danger); color: #fff; box-shadow: 0 0 15px var(--danger); }
+        
+        .btn-god { border-color: var(--god-gold); color: var(--god-gold); border-width: 2px; }
+        .btn-god:hover { background: var(--god-gold); color: #000; box-shadow: 0 0 20px var(--god-gold); }
+
+        /* --- QUIZ UI --- */
+        #quiz-ui { display: none; }
+        .hud { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem; color: #888; }
+        
+        .q-box {
+            font-size: 1.2rem; margin-bottom: 20px; padding: 15px;
+            border-left: 4px solid var(--primary); background: #1f1f1f;
+            line-height: 1.6;
+        }
+
+        .options-list { display: grid; gap: 10px; }
+        .opt-btn {
+            padding: 15px; background: #1a1a1a; border: 1px solid #333;
+            color: #ddd; text-align: left; cursor: pointer; transition: 0.2s;
+            font-size: 1rem; border-radius: 4px;
+        }
+        .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #222; }
+
+        .correct { background: rgba(0, 255, 65, 0.2) !important; border-color: var(--primary) !important; color: var(--primary) !important; }
+        .wrong { background: rgba(255, 0, 60, 0.2) !important; border-color: var(--danger) !important; color: var(--danger) !important; }
+
+        /* --- EXPLANATION BOX --- */
+        .explain-box {
+            margin-top: 20px; padding: 15px; border-radius: 5px;
+            background: #222; border: 1px solid #444; display: none;
+            animation: fadeIn 0.3s;
+        }
+        .explain-title { font-weight: bold; margin-bottom: 5px; display: block; }
+        .explain-text { font-size: 0.95rem; color: #ccc; line-height: 1.5; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .nav-btn {
+            margin-top: 20px; padding: 12px 30px; border: none; font-weight: bold;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            display: none; border-radius: 4px;
+        }
+        .next-btn { background: var(--primary); color: #000; width: 100%; }
+        .back-btn { background: #333; color: #fff; margin-top: 30px; width: 100%; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="menu-screen">
+        <h1>MongoDB <span style="font-size:0.8em; color:#fff;">Training Center</span></h1>
+        <div class="sub-header">Content: Basic CRUD, Cursor, BSON Types</div>
+        
+        <div class="mode-grid">
+            <button class="mode-btn btn-easy" onclick="startQuiz('easy')">🟢 EASY<br><span style="font-size:0.7em; color:#888;">Syntax & Terms</span></button>
+            <button class="mode-btn btn-med" onclick="startQuiz('medium')">🔵 MEDIUM<br><span style="font-size:0.7em; color:#888;">Operators</span></button>
+            <button class="mode-btn btn-hard" onclick="startQuiz('hard')">🟠 HARD<br><span style="font-size:0.7em; color:#888;">Updates & Logic</span></button>
+            <button class="mode-btn btn-ex" onclick="startQuiz('extreme')">🔴 EXTREME<br><span style="font-size:0.7em; color:#ccc;">Advanced Types</span></button>
+            <button class="mode-btn btn-god" onclick="startQuiz('god')">👑 GOD<br><span style="font-size:0.7em; color:#ccc;">Internals & Best Practice</span></button>
+        </div>
+    </div>
+
+    <div id="quiz-ui">
+        <div class="hud">
+            <span id="mode-badge">MODE: EASY</span>
+            <span id="score-badge">Score: 0</span>
+        </div>
+        
+        <div id="q-progress" style="margin-bottom:10px; color:#666; font-size:0.8rem;">Question 1 / 20</div>
+        
+        <div class="q-box" id="q-text">Loading...</div>
+        
+        <div class="options-list" id="opt-area"></div>
+
+        <div class="explain-box" id="explain-ui">
+            <span class="explain-title" id="explain-head">คำอธิบาย:</span>
+            <span class="explain-text" id="explain-body">...</span>
+        </div>
+
+        <button class="nav-btn next-btn" id="next-btn" onclick="nextQuestion()">ข้อต่อไป >></button>
+        <button class="nav-btn back-btn" onclick="goMenu()" style="display:block">กลับหน้าเมนู</button>
+    </div>
+</div>
+
+<script>
+    const db = {
+        easy: [
+            // --- ของเดิม (Original) ---
+            { q: "ใน MongoDB 'Collection' เทียบได้กับอะไรใน SQL?", options: ["Row", "Column", "Table", "Database"], ans: 2, explain: "Collection เทียบเท่ากับ <b style='color:var(--primary)'>Table (ตาราง)</b> ใน SQL" },
+            { q: "คำสั่งใดใช้เพิ่มข้อมูล 1 รายการ?", options: ["addOne()", "insertOne()", "create()", "push()"], ans: 1, explain: "<b style='color:var(--primary)'>insertOne()</b> ใช้เพิ่ม Document 1 ตัว" },
+            { q: "JSON ย่อมาจากอะไร?", options: ["Java Standard Object", "JavaScript Object Notation", "Just Some Object", "Jumbo Source Original"], ans: 1, explain: "<b style='color:var(--primary)'>JavaScript Object Notation</b> เป็นรูปแบบมาตรฐานที่ MongoDB ใช้" },
+            { q: "สัญลักษณ์ { } ใน JSON หมายถึงอะไร?", options: ["Array (ชุดข้อมูล)", "Object (วัตถุ/ก้อนข้อมูล)", "Function", "String"], ans: 1, explain: "ปีกกา <b style='color:var(--primary)'>{ }</b> ใช้แทน <b style='color:var(--primary)'>Object</b> หรือ Document" },
+            { q: "CRUD: ตัว R ย่อมาจากคำสั่งใด?", options: ["Run", "Remove", "Read (Find)", "Return"], ans: 2, explain: "R = <b style='color:var(--primary)'>Read</b> ซึ่งใน MongoDB คือคำสั่ง <b style='color:var(--primary)'>find()</b>" },
+            { q: "ฟิลด์ _id คืออะไร?", options: ["Primary Key ห้ามซ้ำ", "Foreign Key", "Index ธรรมดา", "Backup Key"], ans: 0, explain: "<b style='color:var(--primary)'>_id</b> คือ Primary Key ที่ MongoDB สร้างให้ <b style='color:var(--primary)'>ห้ามซ้ำ</b>" },
+            { q: "คำสั่งใดใช้ลบข้อมูล?", options: ["clear()", "drop()", "deleteMany()", "cut()"], ans: 2, explain: "<b style='color:var(--primary)'>deleteMany()</b> ใช้ลบข้อมูล (ถ้า drop() คือลบทั้งตาราง)" },
+            { q: "ข้อมูลแบบ 'ข้อความ' ต้องเขียนอย่างไร?", options: ["name: Somchai", "name: 'Somchai'", "name: (Somchai)", "name: <Somchai>"], ans: 1, explain: "String ต้องใส่ <b style='color:var(--primary)'>Quotes ('...' หรือ \"...\")</b> เสมอ" },
+            { q: "ถ้าต้องการดูข้อมูลทั้งหมดใน Collection ใช้คำสั่งใด?", options: ["db.col.all()", "db.col.find()", "db.col.list()", "db.col.show()"], ans: 1, explain: "<b style='color:var(--primary)'>db.collection.find()</b> เปล่าๆ คือการดึงข้อมูลทั้งหมด" },
+            { q: "BSON ย่อมาจากอะไร?", options: ["Basic JSON", "Binary JSON", "Big JSON", "Base JSON"], ans: 1, explain: "<b style='color:var(--primary)'>Binary JSON</b> เป็น format ที่ MongoDB ใช้เก็บข้อมูลจริง" },
+            { q: "คำสั่ง updateOne() ต้องมี Operator อะไรเสมอเพื่อแก้ไขค่า?", options: ["$add", "$set", "$new", "$change"], ans: 1, explain: "ต้องมี <b style='color:var(--primary)'>$set</b> เพื่อระบุฟิลด์ที่จะแก้ ไม่งั้นข้อมูลหายหมด" },
+            { q: "Document ใน MongoDB เทียบได้กับอะไรใน SQL?", options: ["Table", "Row (Record)", "Column", "View"], ans: 1, explain: "Document 1 ใบ เท่ากับ <b style='color:var(--primary)'>Row (แถว)</b> ใน SQL" },
+            { q: "ข้อมูลชนิด Boolean คืออะไร?", options: ["ตัวเลข", "วันที่", "ค่าความจริง (true/false)", "ข้อความ"], ans: 2, explain: "Boolean คือค่า <b style='color:var(--primary)'>true / false</b> (ห้ามใส่ฟันหนู)" },
+            { q: "รูปแบบวันที่ที่ถูกต้องใน MongoDB Shell คือ?", options: ["'2023-01-01'", "new Date()", "Date.now()", "Time()"], ans: 1, explain: "ต้องใช้ <b style='color:var(--primary)'>new Date()</b> เท่านั้น" },
+            { q: "หากต้องการเพิ่มข้อมูลทีละหลายๆ ตัวใช้คำสั่ง?", options: ["insertMany()", "insertAll()", "addMany()", "bulkInsert()"], ans: 0, explain: "<b style='color:var(--primary)'>insertMany()</b> ใช้เพิ่มทีละหลายตัว (รับค่าเป็น Array)" },
+            { q: "Port มาตรฐานของ MongoDB คือ?", options: ["8080", "3306", "27017", "22"], ans: 2, explain: "<b style='color:var(--primary)'>27017</b> คือพอร์ตมาตรฐาน" },
+            { q: "คอมเมนต์ (Comment) ในโค้ดใช้เครื่องหมายอะไร?", options: ["#", "//", "", "--"], ans: 1, explain: "ใช้ <b style='color:var(--primary)'>//</b> เหมือน JavaScript" },
+            { q: "Key (ชื่อฟิลด์) ใน JSON จำเป็นต้องมีเครื่องหมายคำพูดไหม?", options: ["จำเป็นเสมอ", "ไม่จำเป็นถ้าไม่มีอักขระพิเศษ", "ห้ามใส่", "แล้วแต่อารมณ์"], ans: 1, explain: "ใน Shell <b style='color:var(--primary)'>ไม่จำเป็น</b> ถ้าชื่อไม่มีเว้นวรรคหรือจุด" },
+            { q: "การค้นหาแบบ Select * FROM users WHERE age = 20 คือ?", options: ["find({age: 20})", "find(20)", "find('age=20')", "find().where(20)"], ans: 0, explain: "ใช้ <b style='color:var(--primary)'>{ age: 20 }</b> ตรงๆ ได้เลย" },
+            { q: "Database ชื่อ 'admin' เอาไว้ทำอะไร?", options: ["เก็บข้อมูลลูกค้า", "เก็บข้อมูลระบบ/User สิทธิ์", "เก็บขยะ", "ไม่มีชื่อนี้"], ans: 1, explain: "admin เอาไว้เก็บ <b style='color:var(--primary)'>User และสิทธิ์ (Roles)</b> ของระบบ" },
+            
+            // --- เพิ่มเสริม (Syntax & Symbols เจาะลึก) ---
+            { q: "สัญลักษณ์ <b>[ ]</b> (ก้ามปู) ใช้แทนอะไร?", options: ["Object", "Array (รายการ)", "Function", "Comment"], ans: 1, explain: "ก้ามปู <b style='color:var(--primary)'>[ ]</b> ใช้แทน <b style='color:var(--primary)'>Array</b> (เก็บข้อมูลหลายตัวในหลอดเดียว)" },
+            { q: "เครื่องหมาย <b>: (Colon)</b> ใช้ทำอะไร?", options: ["จบประโยค", "คั่นระหว่าง Key กับ Value", "คั่นระหว่าง Document", "แทนเครื่องหมายลบ"], ans: 1, explain: "Colon <b style='color:var(--primary)'>:</b> ใช้คั่น <b style='color:var(--primary)'>Key : Value</b> (เช่น name : 'John')" }
+        ],
+        medium: [
+            // --- ของเดิม (Original) ---
+            { q: "Operator $gt หมายถึง?", options: ["Greater Than (มากกว่า)", "Get Total", "Go To", "Greater Two"], ans: 0, explain: "<b style='color:var(--primary)'>$gt</b> ย่อมาจาก <b style='color:var(--primary)'>Greater Than (มากกว่า)</b>" },
+            { q: "ต้องการหาคนชื่อ 'A' หรือ 'B' ใช้ Operator ใด?", options: ["$and", "$or หรือ $in", "$not", "$nor"], ans: 1, explain: "ใช้ <b style='color:var(--primary)'>$in</b> (อยู่ในลิสต์) หรือ $or ก็ได้" },
+            { q: "การเรียงลำดับ (Sort) จากมากไปน้อย ใช้เลขอะไร?", options: ["1", "0", "-1", "10"], ans: 2, explain: "<b style='color:var(--primary)'>-1</b> คือมากไปน้อย (Descending), 1 คือน้อยไปมาก" },
+            { q: "คำสั่ง limit(5) ทำหน้าที่อะไร?", options: ["ลบ 5 ตัวแรก", "แสดงแค่ 5 รายการแรก", "ข้าม 5 รายการ", "แสดงรายการที่ 5"], ans: 1, explain: "<b style='color:var(--primary)'>limit(5)</b> คือจำกัดผลลัพธ์ให้โชว์แค่ 5 ตัว" },
+            { q: "Operator $ne ย่อมาจาก?", options: ["Not Empty", "Not Equal (ไม่เท่ากับ)", "New Entry", "No Error"], ans: 1, explain: "<b style='color:var(--primary)'>$ne</b> คือ <b style='color:var(--primary)'>Not Equal (ไม่เท่ากับ)</b>" },
+            { q: "ถ้า age เป็น String '20' กับ Number 20 เหมือนกันไหม?", options: ["เหมือนกัน", "ไม่เหมือน (คนละ Type)", "MongoDB แปลงให้เอง", "แล้วแต่เวอร์ชั่น"], ans: 1, explain: "<b style='color:var(--primary)'>ไม่เหมือน!</b> คนละ Type ถือเป็นคนละค่ากัน" },
+            { q: "Operator $inc ใช้ทำอะไร?", options: ["กำหนดค่าใหม่", "เพิ่ม/ลดค่าตัวเลข", "รวมค่า", "ตรวจสอบค่า"], ans: 1, explain: "<b style='color:var(--primary)'>$inc</b> (Increment) ใช้ <b style='color:var(--primary)'>บวก/ลบ</b> ค่าตัวเลขจากของเดิม" },
+            { q: "ต้องการหาคนที่อายุ 20 และชื่อ 'John'?", options: ["{age:20, name:'John'}", "{age:20} || {name:'John'}", "find(20, 'John')", "$or: [...]"], ans: 0, explain: "เขียน <b style='color:var(--primary)'>{ age:20, name:'John' }</b> ในปีกกาเดียว คือ AND (และ)" },
+            { q: "ถ้าใช้ insertMany แล้วมี 1 ตัว error (เช่น _id ซ้ำ) จะเกิดอะไรขึ้น?", options: ["หยุดทันที ตัวหลังไม่เข้า", "ข้ามตัวผิดแล้วทำต่อ", "เข้าหมด", "พังทั้งระบบ"], ans: 0, explain: "จะ <b style='color:var(--primary)'>หยุดทันที</b> (Ordered Insert) ตัวต่อคิวจะไม่เข้า" },
+            { q: "การเข้าถึงข้อมูลใน Object ซ้อน (Embedded) ใช้อะไร?", options: ["->", "::", "Dot Notation (.)", "/"], ans: 2, explain: "ใช้ <b style='color:var(--primary)'>จุด (.)</b> เช่น 'contact.city' (ต้องมี Quotes)" },
+            { q: "$lte คือ?", options: ["Less Than Equal (น้อยกว่าเท่ากับ)", "Little End", "Limit To End", "Long Term"], ans: 0, explain: "<b style='color:var(--primary)'>$lte</b> คือ <b style='color:var(--primary)'>Less Than or Equal (<=)</b>" },
+            { q: "Projection { name: 1, _id: 0 } ผลลัพธ์คือ?", options: ["แสดง name และ _id", "แสดง name ไม่แสดง _id", "แสดงทุกอย่างยกเว้น name", "Error"], ans: 1, explain: "1 = เอา, 0 = ไม่เอา (_id ต้องสั่งปิดเองไม่งั้นแถมมา)" },
+            { q: "คำสั่ง countDocuments() ใช้ทำอะไร?", options: ["นับจำนวนฟิลด์", "นับจำนวน Collection", "นับจำนวน Document ที่เจอ", "คำนวณผลรวม"], ans: 2, explain: "ใช้ <b style='color:var(--primary)'>นับจำนวน Document</b> ที่ค้นเจอ" },
+            { q: "ข้อใดคือการเขียน Array ที่ถูกต้อง?", options: ["{ 'A', 'B' }", "[ 'A', 'B' ]", "( 'A', 'B' )", "< 'A', 'B' >"], ans: 1, explain: "Array ต้องใช้ <b style='color:var(--primary)'>[ ... ]</b>" },
+            { q: "ถ้าต้องการหา Document ที่ 'ไม่มี' ฟิลด์ email?", options: ["{ email: null }", "{ email: { $exists: false } }", "{ email: '' }", "{ email: !exists }"], ans: 1, explain: "<b style='color:var(--primary)'>$exists: false</b> แปลว่า <b style='color:var(--primary)'>ไม่มีฟิลด์นี้อยู่เลย</b>" },
+            { q: "ถ้า Sort ด้วยฟิลด์ที่ไม่มีใน Document จะเกิดอะไรขึ้น?", options: ["Error", "Document นั้นจะหายไป", "Document นั้นจะขึ้นก่อน/หลังสุด", "Sort ไม่ทำงาน"], ans: 2, explain: "MongoDB จะมองว่าเป็นค่า Null/MinKey และเอาไปไว้ <b style='color:var(--primary)'>บนสุดหรือล่างสุด</b>" },
+            { q: "$in ใช้กับข้อมูลแบบไหนได้บ้าง?", options: ["ใช้หาค่าเดียวที่ตรงกับใน List", "ใช้หา Array ชน Array", "ใช้กับ String เท่านั้น", "ใช้ไม่ได้กับตัวเลข"], ans: 0, explain: "<b style='color:var(--primary)'>$in</b> ใช้เช็คว่าค่าข้อมูล <b style='color:var(--primary)'>ตรงกับตัวใดตัวหนึ่ง</b> ใน List ไหม" },
+            { q: "findOne() ต่างจาก find() อย่างไร?", options: ["เหมือนกัน", "findOne คืนค่าเป็น Document เดียว (Object)", "find คืนค่าเป็น Cursor", "ถูกทั้ง B และ C"], ans: 3, explain: "findOne ได้เนื้อๆ 1 ก้อน, find ได้ Cursor (ตัวชี้) ต้องวนลูปเอา" },
+            { q: "ต้องการลบข้อมูลทั้งหมดใน Collection (แต่เก็บ Table ไว้)?", options: ["drop()", "deleteMany({})", "remove()", "clear()"], ans: 1, explain: "<b style='color:var(--primary)'>deleteMany({})</b> คือลบไส้ในทั้งหมด แต่ Collection ยังอยู่" },
+            { q: "คำสั่ง skip(5).limit(5) มักใช้ทำอะไร?", options: ["Pagination (แบ่งหน้า)", "สุ่มข้อมูล", "กรองข้อมูลเสีย", "เรียงลำดับ"], ans: 0, explain: "ข้าม 5 เอา 5 คือสูตร <b style='color:var(--primary)'>แบ่งหน้า (Pagination)</b>" },
+            
+            // --- เพิ่มเสริม (Operator เจาะลึก) ---
+            { q: "Operator <b>$lt</b> คือ?", options: ["Long Time", "List Top", "Less Than (น้อยกว่า)", "Limit To"], ans: 2, explain: "<b style='color:var(--primary)'>$lt</b> ย่อมาจาก <b style='color:var(--primary)'>Less Than (<)</b>" },
+            { q: "Operator <b>$gte</b> คือ?", options: ["Get Error", "Greater Than or Equal (>=)", "Go To End", "Greater To End"], ans: 1, explain: "<b style='color:var(--primary)'>$gte</b> ย่อมาจาก <b style='color:var(--primary)'>Greater Than or Equal (>=)</b>" }
+        ],
+        hard: [
+            // --- ของเดิม (Original) ---
+            { q: "การ Update แบบไหนที่เสี่ยงข้อมูลหายทั้งก้อน?", options: ["updateOne แบบมี $set", "updateOne แบบไม่มี $set", "updateMany", "replaceOne"], ans: 1, explain: "ถ้าไม่มี <b style='color:var(--danger)'>$set</b> จะเป็นการ <b style='color:var(--danger)'>แทนที่ (Replace)</b> ทั้งก้อน!" },
+            { q: "ถ้า `tags` เป็น Array ['A', 'B'] คำสั่ง `{ tags: 'A' }` จะเจอไหม?", options: ["ไม่เจอ", "เจอ (MongoDB ฉลาดพอ)", "ต้องใช้ $in", "ต้องใช้ $elemMatch"], ans: 1, explain: "<b style='color:var(--primary)'>เจอ!</b> MongoDB หาค่าใน Array ได้เลยโดยไม่ต้องใช้ Operator พิเศษ" },
+            { q: "ต้องการหาคนที่มีอายุ 20 ถึง 30 (Inclusive)?", options: ["{ age: 20-30 }", "{ age: { $gte: 20, $lte: 30 } }", "{ age: { $between: [20,30] } }", "find(20, 30)"], ans: 1, explain: "ต้องใช้ <b style='color:var(--primary)'>$gte</b> (>=20) และ <b style='color:var(--primary)'>$lte</b> (<=30) คู่กัน" },
+            { q: "$all ใช้ทำอะไร?", options: ["เหมือน $in", "ต้องมีครบทุกตัวที่ระบุ (ใน Array)", "ต้องมีตัวใดตัวหนึ่ง", "เลือกทั้งหมด"], ans: 1, explain: "<b style='color:var(--primary)'>$all</b> แปลว่า <b style='color:var(--primary)'>ต้องมีครบทุกตัว</b> ที่ระบุ (ลำดับไม่เกี่ยว)" },
+            { q: "การเข้าถึงข้อมูล Array ตัวที่ 2 ใช้ Dot Notation อย่างไร?", options: ["skills[1]", "skills.1", "skills(1)", "skills->1"], ans: 1, explain: "ใช้ <b style='color:var(--primary)'>skills.1</b> (Index เริ่มที่ 0)" },
+            { q: "คำสั่ง `{ $set: { 'addr.city': 'BKK' } }` ผลลัพธ์คือ?", options: ["แทนที่ addr ทั้งก้อน", "แก้เฉพาะฟิลด์ city ใน addr", "Error", "เพิ่ม field addr_city"], ans: 1, explain: "เป็นการ <b style='color:var(--primary)'>เจาะจงแก้</b> เฉพาะฟิลด์ city โดยไม่กระทบฟิลด์อื่นใน addr" },
+            { q: "ถ้าฟิลด์ score เป็น String '100', '20', '5' เรียง Sort(1) จะได้?", options: ["5, 20, 100", "100, 20, 5", "Error", "เรียงตามพจนานุกรม"], ans: 1, explain: "String เรียงตามอักษร: '1' มาก่อน '2' มาก่อน '5' ดังนั้น <b style='color:var(--primary)'>'100' มาก่อน '20'</b>" },
+            { q: "$push vs $addToSet ต่างกันอย่างไร?", options: ["เหมือนกัน", "$push ยัดเลย $addToSet เช็กซ้ำก่อน", "$addToSet ยัดเลย", "$push ใช้กับ Object"], ans: 1, explain: "<b style='color:var(--primary)'>$push</b> เพิ่มเสมอ, <b style='color:var(--primary)'>$addToSet</b> เพิ่มเฉพาะเมื่อยังไม่มีค่านั้น (กันซ้ำ)" },
+            { q: "$pull ใช้ทำอะไร?", options: ["ดึงข้อมูลออกมาดู", "ลบสมาชิกออกจาก Array", "ลบ Collection", "ดึงข้อมูลจาก Server"], ans: 1, explain: "<b style='color:var(--primary)'>$pull</b> ใช้ <b style='color:var(--primary)'>ลบ</b> สมาชิกใน Array ออก" },
+            { q: "คำสั่ง `{ $unset: { email: '' } }` คือ?", options: ["ลบฟิลด์ email ทิ้ง", "ตั้งค่า email เป็นว่าง", "ตั้งค่า email เป็น null", "Error"], ans: 0, explain: "<b style='color:var(--primary)'>$unset</b> คือ <b style='color:var(--primary)'>ลบฟิลด์ทิ้ง</b> หายไปเลยจาก Document" },
+            { q: "upsert: true หมายความว่า?", options: ["Update + Insert", "Upload Insert", "Up Sort", "User Permission"], ans: 0, explain: "ถ้าหาไม่เจอ ให้ <b style='color:var(--primary)'>Insert</b> ใหม่เลย" },
+            { q: "การใช้ $not ต้องระวังเรื่องอะไร?", options: ["ใช้กับ Regex ไม่ได้", "มันจะเอาพวกที่ไม่มีฟิลด์นั้นมาด้วย", "ช้ามาก", "ใช้กับตัวเลขไม่ได้"], ans: 1, explain: "$not จะเอาพวกที่ <b style='color:var(--primary)'>ไม่มีฟิลด์นั้น</b> ติดมาด้วย (เพราะถือว่าไม่ตรงเงื่อนไข)" },
+            { q: "$elemMatch ใช้เมื่อไหร่?", options: ["เมื่อต้องการ Match หลายเงื่อนไขใน Array Element เดียวกัน", "เมื่อหา String", "เมื่อหา ID", "เมื่อใช้ $in"], ans: 0, explain: "ใช้เมื่อ Array เก็บ Object และเราต้องการเงื่อนไขที่ <b style='color:var(--primary)'>ต้องจริงใน Object ก้อนเดียวกัน</b>" },
+            { q: "ObjectId สร้างจากอะไรบ้าง (โดยสังเขป)?", options: ["Random ล้วน", "Timestamp + MachineID + ProcessID + Counter", "ชื่อ User", "IP Address"], ans: 1, explain: "4 Byte แรกคือ <b style='color:var(--primary)'>Timestamp</b> (บอกเวลาสร้างได้)" },
+            { q: "Date('...') vs new Date('...')?", options: ["เหมือนกัน", "แบบแรกได้ String แบบสองได้ Date Object", "แบบแรก Error", "แบบสอง Error"], ans: 1, explain: "ถ้าไม่มี new จะได้ <b style='color:var(--danger)'>String</b>" },
+            { q: "การลบ Array Element ตำแหน่งแรกใช้?", options: ["$pop: { key: -1 }", "$pop: { key: 1 }", "$pullFirst", "$shift"], ans: 0, explain: "<b style='color:var(--primary)'>$pop: -1</b> ลบหัว, $pop: 1 ลบท้าย" },
+            { q: "Find { a: 1, b: 2 } คือ Logic อะไร?", options: ["OR", "AND", "NOT", "XOR"], ans: 1, explain: "คือ <b style='color:var(--primary)'>AND</b> (ต้อง a=1 และ b=2)" },
+            { q: "Regex ใน MongoDB ใช้ทำอะไร?", options: ["คำนวณเลข", "ค้นหาข้อความบางส่วน (Pattern Matching)", "จัดรูปแบบวันที่", "เข้ารหัส"], ans: 1, explain: "ใช้ค้นหาข้อความแบบ <b style='color:var(--primary)'>Pattern</b> เช่น หาคำว่า 'Som' ในชื่อ" },
+            { q: "Cursor.count() ใน Driver ยุคใหม่ถูกแทนที่ด้วย?", options: ["countDocuments()", "size()", "length()", "total()"], ans: 0, explain: "เปลี่ยนมาใช้ <b style='color:var(--primary)'>countDocuments()</b>" },
+            { q: "Write Concern 'w: 1' หมายถึง?", options: ["เขียนลง RAM ก็พอ", "ต้องเขียนลง Disk ก่อน", "ต้องมี 1 Node ตอบรับ", "ต้องเขียนลง 100%"], ans: 2, explain: "ต้องการคำยืนยันจาก <b style='color:var(--primary)'>Primary Node</b> 1 ตัว" }
+        ],
+        extreme: [
+            // --- เพิ่มใหม่ (Extreme) ---
+            { q: "การใช้ $size ในการหา Array ต้องระวังเรื่องอะไร?", options: ["ใช้ Index ไม่ได้", "รับช่วงค่าได้ (เช่น >5)", "ต้องระบุค่าเป๊ะๆ เท่านั้น", "ใช้กับ Array ไม่ได้"], ans: 2, explain: "<b style='color:var(--primary)'>$size</b> รับค่า <b style='color:var(--danger)'>เป๊ะๆ เท่านั้น</b> (เช่น size: 2) หาช่วง (เช่น size > 2) ไม่ได้โดยตรง" },
+            { q: "คำสั่ง find({ tags: ['A', 'B'] }) ต่างจาก find({ tags: { $all: ['A', 'B'] } }) อย่างไร?", options: ["เหมือนกัน", "อันแรกต้องเรียงลำดับเป๊ะและมีแค่ 2 ตัว", "อันแรกห้ามมีตัวอื่นปน", "อันสองหาไม่เจอ"], ans: 1, explain: "การใส่ Array ตรงๆ คือ <b style='color:var(--primary)'>Exact Match</b> (ต้องเหมือนเป๊ะทั้งลำดับและจำนวน)" },
+            { q: "Operator ใดใช้เช็คชนิดข้อมูล (BSON Type)?", options: ["$checkType", "$type", "$typeof", "$instanceof"], ans: 1, explain: "<b style='color:var(--primary)'>$type</b> ใช้หา Document ตามชนิดข้อมูล (เช่น หา field ที่เป็น String: { $type: 2 })" },
+            { q: "ถ้าเรา $push ข้อมูลเข้าไปในฟิลด์ที่เป็น String จะเกิดอะไรขึ้น?", options: ["แปลง String เป็น Array", "Error", "String หายไป", "ต่อท้าย String"], ans: 1, explain: "<b style='color:var(--danger)'>Error!</b> $push ใช้ได้กับ Array เท่านั้น" },
+            { q: "คำสั่ง updateMany({}, { $set: { status: 'A' } }) อันตรายอย่างไร?", options: ["ไม่ทำงาน", "แก้เฉพาะตัวแรก", "แก้ทุก Document ใน Collection", "ลบข้อมูล"], ans: 2, explain: "เงื่อนไข {} คือ <b style='color:var(--danger)'>ทั้งหมด</b> ดังนั้นมันจะแก้สถานะทุกตัวในตาราง!" },
+            { q: "ข้อใดคือการเขียนเพื่อดึง Array Element ตัวสุดท้ายออกมาโชว์?", options: ["{ $slice: -1 }", "{ $last: 1 }", "{ $pop: 1 }", "{ $end: 1 }"], ans: 0, explain: "<b style='color:var(--primary)'>$slice: -1</b> ใน Projection ใช้ตัดเอาตัวสุดท้ายมาโชว์" },
+            { q: "Document 1 ใบ มีขนาดสูงสุด (Size Limit) เท่าไหร่?", options: ["4 MB", "8 MB", "16 MB", "Unlimited"], ans: 2, explain: "MongoDB จำกัดขนาด Document ไว้ที่ <b style='color:var(--primary)'>16 MB</b>" },
+            { q: "คำสั่ง insertMany([...], { ordered: false }) หมายความว่า?", options: ["ห้ามเรียงลำดับ", "ถ้าตัวไหน Error ให้ข้ามแล้วทำต่อ", "ใส่ข้อมูลสุ่ม", "ผิดกฎ Syntax"], ans: 1, explain: "ordered: false คือ <b style='color:var(--primary)'>Unordered Insert</b> ถ้าตัวไหนพัง (เช่น id ซ้ำ) ตัวอื่นยังเข้าต่อได้" },
+            { q: "ใน MongoDB Shell การเขียนเลข 100 เฉยๆ ถือเป็น Type อะไร?", options: ["Integer (32-bit)", "NumberLong (64-bit)", "Double (Float)", "Decimal"], ans: 2, explain: "ใน Shell ตัวเลขปกติถือเป็น <b style='color:var(--primary)'>Double</b> (ทศนิยม) เสมอ" },
+            { q: "$regex: '^S' หมายความว่า?", options: ["ลงท้ายด้วย S", "ขึ้นต้นด้วย S", "มีตัว S ตรงกลาง", "ไม่ใช่ S"], ans: 1, explain: "เครื่องหมาย <b style='color:var(--primary)'>^</b> ใน Regex แปลว่า <b style='color:var(--primary)'>ขึ้นต้นด้วย</b>" }
+        ],
+        god: [
+            // --- เพิ่มใหม่ (God) ---
+            { q: "ถ้าต้องการหา Document ที่ Array `scores` มีค่าอย่างน้อย 1 ตัวที่ > 80 และ < 90?", options: ["{ scores: { $gt: 80, $lt: 90 } }", "{ scores: { $elemMatch: { $gt: 80, $lt: 90 } } }", "{ $and: [ {scores:>80}, {scores:<90} ] }", "ทำไม่ได้"], ans: 1, explain: "ต้องใช้ <b style='color:var(--primary)'>$elemMatch</b> เพื่อบังคับว่า <b style='color:var(--primary)'>ตัวเดียวกัน</b> ต้องผ่านทั้ง 2 เงื่อนไข (ถ้าไม่ใช้ มันอาจเอาตัวนึง >80 อีกตัว <90 มาตอบ)" },
+            { q: "Operator $expr ใช้ทำอะไร?", options: ["คำนวณสูตร Excel", "ใช้เปรียบเทียบค่าระหว่าง 2 ฟิลด์ใน Doc เดียวกัน", "Export ข้อมูล", "Expire ข้อมูล"], ans: 1, explain: "<b style='color:var(--primary)'>$expr</b> อนุญาตให้ใช้ Aggregation Operator ใน find() ได้ เช่น หาคนที่ spent > budget" },
+            { q: "Cursor.explain('executionStats') ใช้ดูอะไร?", options: ["คำอธิบาย Field", "ประสิทธิภาพการ Query / การใช้ Index", "Error Log", "ดูข้อมูลที่ลบไป"], ans: 1, explain: "ใช้ดู <b style='color:var(--primary)'>Query Plan</b> ว่าสแกนไปกี่ตัว ใช้ Index หรือไม่ (เอาไว้จูนความเร็ว)" },
+            { q: "Write Concern: { w: 'majority' } คือ?", options: ["เขียนลง Node ส่วนใหญ่สำเร็จก่อนค่อยตอบกลับ", "เขียนลง Primary ตัวเดียว", "เขียนลงใครก็ได้", "โหวตเลือกหัวหน้า"], ans: 0, explain: "ต้องเขียนลง <b style='color:var(--primary)'>Node ส่วนใหญ่ (เกินครึ่ง)</b> เพื่อความชัวร์ว่าข้อมูลไม่หายแม้ Primary ตาย" },
+            { q: "TTL Index (Time To Live) เอาไว้ทำอะไร?", options: ["ทำให้ Query เร็วขึ้น", "ลบเอกสารอัตโนมัติเมื่อหมดเวลา", "เรียงลำดับเวลา", "บีบอัดข้อมูล"], ans: 1, explain: "ใช้ <b style='color:var(--primary)'>ลบข้อมูลอัตโนมัติ</b> ตามเวลาที่กำหนด (เช่น Session หมดอายุ)" },
+            { q: "Capped Collection คืออะไร?", options: ["Collection ที่ใส่หมวก", "Collection ที่จำกัดขนาด/จำนวน พอเต็มแล้วจะทับของเก่า", "Collection ลับ", "Collection แบบ Read-only"], ans: 1, explain: "Collection แบบวงกลม <b style='color:var(--primary)'>ขนาดคงที่</b> พอเต็มจะเขียนทับตัวเก่าสุด (เหมาะกับ Log)" },
+            { q: "คำสั่ง db.collection.aggregate([ ... ]) คือ?", options: ["การหาผลรวม", "Pipeline การประมวลผลข้อมูลขั้นสูง", "การรวมตาราง", "Error"], ans: 1, explain: "<b style='color:var(--primary)'>Aggregation Pipeline</b> คือเครื่องมือแปรรูปข้อมูลที่ทรงพลังที่สุด (Group, Match, Project, Lookup)" },
+            { q: "ใน Aggregation, $lookup เทียบได้กับอะไรใน SQL?", options: ["INSERT", "UPDATE", "JOIN", "DELETE"], ans: 2, explain: "<b style='color:var(--primary)'>$lookup</b> คือการทำ <b style='color:var(--primary)'>Left Outer Join</b> ดึงข้อมูลจากอีก Collection มาแปะ" },
+            { q: "Transaction (Multi-document ACID) เริ่มรองรับใน MongoDB เวอร์ชั่นไหน?", options: ["มีมาตั้งแต่แรก", "2.0", "4.0", "ยังไม่มี"], ans: 2, explain: "เริ่มรองรับใน <b style='color:var(--primary)'>v4.0</b> (Replica Set)" },
+            { q: "Sharding Key ที่ดีควรมีลักษณะอย่างไร?", options: ["ค่าซ้ำเยอะๆ (Low Cardinality)", "ค่าเพิ่มขึ้นเรื่อยๆ (Monotonically Increasing)", "ค่ากระจายตัวสูง (High Cardinality)", "ไม่ต้องมีก็ได้"], ans: 2, explain: "ควรมี <b style='color:var(--primary)'>High Cardinality</b> เพื่อให้ข้อมูลกระจายตัวไปทั่วทุก Shard ไม่กองอยู่ที่เดียว" }
+        ]
+    };
+
+    // --- LOGIC ---
+    let currentQ = [];
+    let qIndex = 0;
+    let score = 0;
+    let mode = '';
+
+    const ui = {
+        menu: document.getElementById('menu-screen'),
+        quiz: document.getElementById('quiz-ui'),
+        qText: document.getElementById('q-text'),
+        optArea: document.getElementById('opt-area'),
+        nextBtn: document.getElementById('next-btn'),
+        hudMode: document.getElementById('mode-badge'),
+        hudScore: document.getElementById('score-badge'),
+        progress: document.getElementById('q-progress'),
+        explainUI: document.getElementById('explain-ui'),
+        explainBody: document.getElementById('explain-body'),
+        explainHead: document.getElementById('explain-head')
+    };
+
+    function startQuiz(selectedMode) {
+        if(!db[selectedMode]) return;
+        mode = selectedMode;
+        currentQ = [...db[mode]].sort(() => Math.random() - 0.5);
+        qIndex = 0;
+        score = 0;
+
+        ui.menu.style.display = 'none';
+        ui.quiz.style.display = 'block';
+        ui.hudMode.innerText = "MODE: " + mode.toUpperCase();
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if(qIndex >= currentQ.length) {
+            endGame();
+            return;
+        }
+
+        const data = currentQ[qIndex];
+        ui.hudScore.innerText = `Score: ${score}`;
+        ui.progress.innerText = `Question ${qIndex + 1} / ${currentQ.length}`;
+        ui.qText.innerText = data.q;
+        ui.optArea.innerHTML = '';
+        ui.nextBtn.style.display = 'none';
+        ui.explainUI.style.display = 'none';
+        ui.explainUI.classList.remove('correct-box', 'wrong-box');
+
+        data.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = opt;
+            btn.onclick = () => check(idx, data.ans, btn, data.explain);
+            ui.optArea.appendChild(btn);
+        });
+    }
+
+    function check(selected, correct, btn, explanation) {
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach(b => b.disabled = true);
+        const isCorrect = (selected === correct);
+        
+        ui.explainUI.style.display = 'block';
+        ui.explainBody.innerHTML = explanation;
+
+        if(isCorrect) {
+            btn.classList.add('correct');
+            score++;
+            ui.explainHead.innerText = "ถูกต้อง! ✅";
+            ui.explainHead.style.color = "var(--primary)";
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correct].classList.add('correct');
+            ui.explainHead.innerText = "ผิดครับ! ❌";
+            ui.explainHead.style.color = "var(--danger)";
+        }
+        
+        ui.hudScore.innerText = `Score: ${score}`;
+        ui.nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        qIndex++;
+        loadQuestion();
+    }
+
+    function endGame() {
+        ui.qText.innerHTML = `
+            <div style="text-align:center">
+                <h1 style="color:#fff">จบเกม!</h1>
+                <h2>คะแนนของคุณ: <span style="color:var(--primary); font-size:2em">${score}</span> / ${currentQ.length}</h2>
+            </div>`;
+        ui.optArea.innerHTML = '';
+        ui.nextBtn.style.display = 'none';
+        ui.explainUI.style.display = 'none';
+    }
+
+    function goMenu() {
+        ui.quiz.style.display = 'none';
+        ui.menu.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
